@@ -1,0 +1,46 @@
+@page "/events/registerEvent"
+
+@inject EventService EventService
+@inject NavigationManager Nav
+
+<PageTitle>EventEase — New event</PageTitle>
+
+<h3>Create an event</h3>
+
+<EditForm Model="eventModel" OnValidSubmit="AddEvent">
+    <DataAnnotationsValidator/>
+    <ValidationSummary/>
+
+    <div>
+        <label>Event name:</label>
+        <InputText @bind-Value="eventModel.Name"/>
+        <ValidationMessage For="@(() => eventModel.Name)"/>
+    </div>
+
+    <div>
+        <label>Event date:</label>
+        <InputDate @bind-Value="eventModel.Date"/>
+        <ValidationMessage For="@(() => eventModel.Date)"/>
+    </div>
+
+    <div>
+        <label>Event location:</label>
+        <InputText @bind-Value="eventModel.Location"/>
+        <ValidationMessage For="@(() => eventModel.Location)"/>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Add event</button>
+</EditForm>
+
+@code
+{
+    private Event eventModel = new Event();
+
+    private void AddEvent()
+    {
+        eventModel.Id = Guid.NewGuid();
+        EventService.AddEvent(eventModel);
+
+        Nav.NavigateTo("/events");
+    }
+}

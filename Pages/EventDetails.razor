@@ -1,0 +1,62 @@
+@page "/events/{Id:guid}"
+
+@inject EventService EventService
+
+<h3>Event details</h3>
+
+@if (_event is not null)
+{
+    <p>Name: @_event.Name</p>
+    <p>Location: @_event.Location</p>
+    <p>Date: @_event.Date.ToString("D")</p>
+    <h5 class="mt-3">Registered attendees (@_event.Users.Count)</h5>
+        @if (_event.Users.Count == 0)
+        {
+            <p class="text-muted">No one has registered yet.</p>
+        }
+        else
+        {
+            <span>@_event.Users.Count(u => u.Attended) of @_event.Users.Count attended</span>
+            <ul>
+                @foreach (var u in _event.Users)
+                {
+                    <li @key="u.Id">
+                        <label>
+                            <input type="checkbox" checked="@u.Attended"
+                                @onchange="e => OnToggleChanged(u, (bool)e.Value!)" />
+                            @u.Name — @u.Email
+                        </label>
+                        @if (u.Attended)
+                        {
+                            <span class="badge bg-success ms-2">Checked in ✓</span>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+    <a class="btn btn-secondary" href="/events">Back to list</a>
+}
+else
+{
+    <p class="text-danger">Sorry, that event could not be found.</p>
+    <a href="/events">Back to list</a>
+}
+
+@code
+{
+    [Parameter]
+    public Guid Id { get; set; }
+
+    private Event? _event;
+
+    protected override void OnParametersSet()
+    {
+        _event = EventService.GetEventById(Id);
+    }
+
+    private void OnToggleChanged(User u, bool attended)
+    {
+        if(_event is not null)
+            EventService.SetAttendance(_event.Id, u.Id, attended);
+    }
+}

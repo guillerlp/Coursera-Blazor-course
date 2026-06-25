@@ -1,0 +1,66 @@
+@page "/events/{EventId:guid}/registerUser"
+
+@inject EventService EventService
+@inject UserSessionState Session
+
+
+<PageTitle>EventEase — Register user</PageTitle>
+
+<h3>Register an user</h3>
+
+@if(_event is null)
+{
+    <p class="text-danger">Sorry, that event could not be found.</p>
+    <a class="btn btn-secondary" href="/events">Back to list</a>
+}
+else if (_submitted)
+{
+    <div class="alert alert-success" role="alert">
+        Thanks, <strong>@_userModel.Name</strong>! You're registered for
+        <strong>@_event.Name</strong>. A confirmation will be sent to @_userModel.Email.
+    </div>
+    <a class="btn btn-secondary" href="/events">Back to list</a>
+}
+else
+{
+    <EditForm Model="_userModel" OnValidSubmit="AddUser">
+        <DataAnnotationsValidator/>
+
+        <div>
+            <label>User name:</label>
+            <InputText @bind-Value="_userModel.Name"/>
+            <ValidationMessage For="@(() => _userModel.Name)"/>
+        </div>
+
+        <div>
+            <label>User email:</label>
+            <InputText @bind-Value="_userModel.Email"/>
+            <ValidationMessage For="@(() => _userModel.Email)"/>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Add user</button>
+    </EditForm>
+}
+
+@code
+{
+    [Parameter]
+    public Guid EventId { get; set; }
+
+    private User _userModel = new User();
+    private Event? _event;
+    private bool _submitted;
+
+    protected override void OnParametersSet()
+    {
+        _event = EventService.GetEventById(EventId);
+    }
+
+    private void AddUser()
+    {
+        EventService.RegisterUser(EventId, _userModel);
+        Session.SignIn(_userModel);
+        Session.AddRegistration(EventId);
+        _submitted = true;
+    }
+}

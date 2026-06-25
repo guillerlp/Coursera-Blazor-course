@@ -1,0 +1,43 @@
+@* Components/EventCard.razor *@
+
+@inject UserSessionState Session
+
+@if (Event is null)
+{
+    <div class="alert alert-warning" role="alert">
+        No event data to display.
+    </div>
+}
+else
+{
+    <div class="card mb-3" style="max-width: 28rem;">
+        <div class="card-body">
+            <h5 class="card-title">
+                @(string.IsNullOrWhiteSpace(Event.Name) ? "Untitled event" : Event.Name)
+            </h5>
+            <h6 class="card-subtitle mb-2 text-muted">
+                @Event.Date.ToString("dddd, dd MMM yyyy") ·
+                @(string.IsNullOrWhiteSpace(Event.Location) ? "Location TBC" : Event.Location)
+            </h6>
+            <a class="btn btn-primary btn-sm" href="@($"/events/{Event.Id}")">
+                View details
+            </a>
+
+            @if(Session.IsRegisteredFor(Event.Id))
+            {
+                <span class="badge bg-success">Registered ✓</span>
+            }
+            else
+            {
+                <a class="btn btn-secondary btn-sm" href="@($"/events/{Event.Id}/registerUser")">
+                    Register
+                </a>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public Event Event { get; set; } = default!;
+}

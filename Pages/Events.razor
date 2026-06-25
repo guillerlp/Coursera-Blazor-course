@@ -1,0 +1,36 @@
+@page "/events"
+@using EventEaseApp.Components
+
+@inject EventService EventService
+
+<PageTitle>EventEase — Events</PageTitle>
+
+<h3>Events list</h3>
+
+@if (events.Count == 0)
+{
+    <p class="text-muted">No events yet. Use the button below to create one.</p>
+}
+else
+{
+    <div class="row">
+        @foreach (var ev in events)
+        {
+            <div class="mb-3" @key="ev.Id">
+                <EventCard Event="ev" />
+            </div>
+        }
+    </div>
+}
+
+<a class="btn btn-secondary" href="/events/registerEvent">Create event</a>
+
+@code
+{
+    private List<Event> events = new();
+
+    protected override void OnInitialized()
+    {
+        events = EventService.GetEvents().ToList();
+    }
+}

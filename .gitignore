@@ -1,0 +1,13 @@
+# Build output
+bin/
+obj/
+
+# User-specific / IDE
+.vs/
+.vscode/
+*.user
+*.suo
+
+# OS files
+.DS_Store
+Thumbs.db
